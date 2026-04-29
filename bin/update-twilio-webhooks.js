@@ -4,7 +4,10 @@ require('dotenv').config();
 const twilio = require('twilio');
 
 // Configuration
-const BASE_URL = 'https://sip-sentinel.vercel.app';
+let BASE_URL = process.env.BASE_URL || 'https://sip-sentinel.vercel.app';
+if (process.argv.includes('--url')) {
+  BASE_URL = process.argv[process.argv.indexOf('--url') + 1];
+}
 const PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER;
 
 // Initialize Twilio client

@@ -1,0 +1,6 @@
+{
+  "openrouterModel": "google/gemma-4-31b-it:free",
+  "scamConfidenceThreshold": 0.70,
+  "ttsVoiceFallback": "es-ES-AlvaroNeural",
+  "demoModeEnabled": true
+}

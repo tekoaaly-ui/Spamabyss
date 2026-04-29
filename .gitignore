@@ -1,0 +1,28 @@
+# 🛡️ SIP-Sentinel Master .gitignore
+
+# 1. Dependencias y Entornos
+node_modules/
+npm-debug.log
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+
+# 2. Secretos y Seguridad (¡CRÍTICO!)
+.env
+.env.*
+*.pem
+*.key
+config/pjsip.conf
+
+# 3. Bases de datos y Caché locales
+redis-data/
+sessions/
+logs/
+*.log
+
+# 4. Documentación Privada y de Planificación
+private-docs/
+docs-old/
+MD/

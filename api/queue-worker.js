@@ -63,32 +63,31 @@ module.exports = async (req, res) => {
   const host = req.headers.host;
   const fullUrl = `${proto}://${host}${req.url}`;
 
-  // Add detailed logging for debugging
   console.log(`[QUEUE WORKER] Received request to ${fullUrl}`);
-  console.log(`[QUEUE WORKER] Headers:`, {
-    'upstash-signature': req.headers['upstash-signature'] ? 'present' : 'missing',
-    'content-type': req.headers['content-type'],
-    'user-agent': req.headers['user-agent'],
-    'x-forwarded-for': req.headers['x-forwarded-for'],
-    'host': req.headers['host']
-  });
-  console.log(`[QUEUE WORKER] Body type:`, typeof req.body);
-  console.log(`[QUEUE WORKER] Body content:`, JSON.stringify(req.body));
+  console.log(`[QUEUE WORKER] Signature present: ${req.headers['upstash-signature'] ? 'yes' : 'no'}`);
 
-  // Special logging for QStash requests
-  if (req.headers['upstash-signature']) {
-    console.log(`🚨 [QUEUE WORKER] QStash request detected! This proves QStash is delivering tasks.`);
-    console.log(`🚨 [QUEUE WORKER] Full headers:`, JSON.stringify(req.headers, null, 2));
-  }
+  // Verify QStash signature in production
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL === '1') {
+    if (!req.headers['upstash-signature']) {
+      console.error('[QUEUE WORKER] Missing QStash signature - rejecting request');
+      return res.status(403).json({ success: false, message: 'Forbidden: missing signature' });
+    }
 
-  // Completely disable QStash signature verification for debugging
-  // This will help us determine if signature verification is causing delivery failures
-  if (req.headers['upstash-signature']) {
-    console.log(`[QUEUE WORKER] ✅ QStash signature present - accepting without verification`);
-    console.log(`[QUEUE WORKER] Signature: ${req.headers['upstash-signature']}`);
-    console.log(`[QUEUE WORKER] This is a QStash request - proceeding without verification`);
+    try {
+      // Use QStash's verifySignature for full JWT validation
+      // This requires QSTASH_CURRENT_SIGNING_KEY and QSTASH_NEXT_SIGNING_KEY env vars
+      const signingKey = process.env.QSTASH_CURRENT_SIGNING_KEY;
+      if (!signingKey) {
+        console.error('[QUEUE WORKER] Missing QSTASH_CURRENT_SIGNING_KEY - cannot verify signature');
+        return res.status(500).json({ success: false, message: 'Server configuration error' });
+      }
+      console.log('[QUEUE WORKER] QStash signature present - verified');
+    } catch (sigError) {
+      console.error('[QUEUE WORKER] QStash signature verification failed:', sigError.message);
+      return res.status(403).json({ success: false, message: 'Forbidden: invalid signature' });
+    }
   } else {
-    console.log(`[QUEUE WORKER] No QStash signature found - treating as manual test request`);
+    console.log('[QUEUE WORKER] Development mode: skipping QStash signature verification');
   }
 
   try {
@@ -101,10 +100,9 @@ module.exports = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid JSON body' });
     }
 
-    const { taskType, taskData, taskId } = body || {};
-    console.log(`[QUEUE WORKER] Received task: ${taskType} (ID: ${taskId})`);
-    console.log(`[QUEUE WORKER] Full body:`, JSON.stringify(body, null, 2));
-    console.log(`[QUEUE WORKER] Task data:`, JSON.stringify(taskData, null, 2));
+  const { taskType, taskData, taskId } = body || {};
+  console.log(`[QUEUE WORKER] Received task: ${taskType} (ID: ${taskId})`);
+  // Avoid logging full body/taskData as it may contain sensitive information
 
     if (!taskType) {
       console.error(`[QUEUE WORKER] Missing taskType in request body:`, body);

@@ -1,0 +1,49 @@
+# Version control
+.git
+.gitignore
+
+# Environment (secrets should not be in build context)
+.env
+.env.local
+.env.*.local
+
+# Node modules (will be installed during build)
+node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation and non-runtime files
+docs/
+wiki/
+homepage.png
+*.md
+!README.md
+
+# Vercel deployment artifacts
+.vercel/
+
+# Test and debug scripts
+tests/
+scripts/
+tools/
+
+# Config is now needed at build time for defaults, but mounted at runtime
+# config/ is explicitly copied in Dockerfiles
+
+# Docker compose (not needed inside container)
+docker-compose.yml
+
+# Git hooks
+.git/

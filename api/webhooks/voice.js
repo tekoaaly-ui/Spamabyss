@@ -15,7 +15,7 @@ const config = {
 };
 
 // Verify Twilio signature for security
-/* async function verifyTwilioSignature(req) {
+async function verifyTwilioSignature(req) {
   const twilioSignature = req.headers['x-twilio-signature'];
   const authToken = process.env.TWILIO_AUTH_TOKEN;
 
@@ -34,7 +34,7 @@ const config = {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const proto = req.headers['x-forwarded-proto'] || 'https';
   const webhookUrl = new URL(req.url, `${proto}://${host}`).href;
-  
+
   console.log('Voice: Verifying Twilio signature for URL:', webhookUrl);
 
   const rawBody = await buffer(req);
@@ -47,12 +47,17 @@ const config = {
 
   console.log('Voice: Signature validation result:', isValid);
   return { isValid, rawBody };
-} */
+}
 
 const handler = async (req, res) => {
   try {
-    // Bypassing signature verification for debugging
-    const rawBody = await buffer(req);
+    const sigResult = await verifyTwilioSignature(req);
+    if (!sigResult.isValid) {
+      console.error('Voice: Invalid Twilio signature - rejecting request');
+      return res.status(403).json({ error: 'Forbidden: invalid signature' });
+    }
+
+    const rawBody = sigResult.rawBody;
 
     // Parse the request body to extract call information
     const bodyParams = new URLSearchParams(rawBody.toString());

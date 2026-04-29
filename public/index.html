@@ -1,315 +1,327 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIPSentinel - AI Scam Detection Dashboard</title>
-    <link rel="stylesheet" href="styles.css?v=20241220-1">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpamAbyss | Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
 </head>
-<body>
-    <div class="app-container">
-        <!-- Header Section -->
-        <header class="app-header">
-            <div class="logo-container">
-                <div class="logo-icon">
-                    <i class="fas fa-shield-alt"></i>
-                </div>
-                <h1>SIPSentinel</h1>
-            </div>
-            <div class="status-indicator">
-                <div class="status-dot active" id="status-dot"></div>
-                <span id="status-text">Active & Monitoring</span>
-            </div>
-        </header>
+<body data-theme="dark">
+<header class="topbar">
+<div class="brand">
+<p class="eyebrow">Iron Tarpit</p>
+<h1>SpamAbyss</h1>
+</div>
+<div class="top-actions" aria-label="Controles del panel">
+<div class="theme-switch" aria-label="Tema visual">
+<button type="button" class="theme-button active" data-theme-option="dark">Oscuro</button>
+<button type="button" class="theme-button" data-theme-option="original">Original</button>
+</div>
+<form method="post" action="/logout">
+<button class="logout-button" type="submit">Salir</button>
+</form>
+</div>
+</header>
 
-        <!-- Main Dashboard -->
-        <main class="dashboard">
-            <!-- Status Panel -->
-            <section class="status-panel">
-                <div class="status-card honeypot-card" id="honeypot-number">
-                    <div class="card-icon">
-                        <i class="fas fa-phone-volume"></i>
-                    </div>
-                    <div class="card-content">
-                        <h2>Honeypot Number</h2>
-                        <div class="honeypot-display">
-                            <span class="honeypot-number" id="honeypot-number-display">Loading...</span>
-                            <button class="copy-btn" id="copy-honeypot-btn" title="Copy to clipboard">
-                                <i class="fas fa-copy"></i>
-                            </button>
-                        </div>
-                        <div class="honeypot-status">Ready to catch scams</div>
-                    </div>
-                </div>
+<nav class="tab-bar" aria-label="Secciones del panel">
+<button class="tab active" data-tab="calls">Llamadas</button>
+<button class="tab" data-tab="personas">Personajes</button>
+<button class="tab" data-tab="prompts">Prompts</button>
+<button class="tab" data-tab="voices">Voces</button>
+<button class="tab" data-tab="settings">Ajustes</button>
+</nav>
 
-                <div class="status-card" id="detection-status">
-                    <div class="card-icon">
-                        <i class="fas fa-radar"></i>
-                    </div>
-                    <div class="card-content">
-                        <h2>Detection Status</h2>
-                        <div class="status-display">
-                            <div class="pulse-animation"></div>
-                            <span class="status-value">Active</span>
-                        </div>
-                    </div>
-                </div>
+<main class="dashboard">
+<section class="tab-content active" id="tab-calls">
+<section class="status-row" aria-label="Estado del sistema">
+<span class="badge live">En vivo</span>
+<span class="badge"><strong id="active-count">0</strong> activas</span>
+<span class="badge"><strong id="uptime">0s</strong> activo</span>
+</section>
 
-                <div class="status-card" id="scams-detected">
-                    <div class="card-icon">
-                        <i class="fas fa-bug"></i>
-                    </div>
-                    <div class="card-content">
-                        <h2>Scams Detected</h2>
-                        <div class="counter">
-                            <span class="counter-value" id="scam-counter">0</span>
-                            <span class="counter-label">This Week</span>
-                        </div>
-                    </div>
-                </div>
+<section class="panel active-panel">
+<div class="panel-heading">
+<h2>Llamadas activas</h2>
+<span id="active-label">Sin llamadas</span>
+<div class="demo-buttons">
+<button type="button" class="action-button" id="btn-create-demo">Crear llamada demo</button>
+<form method="post" action="/demo-call">
+<button type="submit" class="action-button">Crear demo (fallback)</button>
+</form>
+</div>
+</div>
+<div id="active-calls" class="call-grid empty-state">
+<p>No hay llamadas activas. Crea una demo o espera una llamada.</p>
+</div>
+<div class="call-detail">
+<div class="panel-heading call-detail-heading">
+<h2>Conversacion</h2>
+<span id="transcript-label">Sin llamada seleccionada</span>
+</div>
+<div id="transcript-view" class="transcript-view empty-state">
+<p>Selecciona una llamada activa para ver la transcripcion y reproducir las respuestas.</p>
+</div>
+</div>
+</section>
 
-                <div class="status-card" id="active-calls">
-                    <div class="card-icon" id="active-calls-icon">
-                        <i class="fas fa-phone"></i>
-                    </div>
-                    <div class="card-content">
-                        <h2>Active Calls</h2>
-                        <div class="counter">
-                            <span class="counter-value" id="call-counter">0</span>
-                            <span class="counter-label">In Progress</span>
-                        </div>
-                        <div class="live-calls-container" id="live-calls-container" style="display: none;">
-                            <!-- Live call items will be added dynamically -->
-                        </div>
-                    </div>
-                </div>
-            </section>
+<section class="panel stats-panel">
+<div class="panel-heading">
+<h2>Estadisticas</h2>
+</div>
+<div class="stats-grid">
+<div class="stat">
+<span>Llamadas totales</span>
+<strong id="total-calls">0</strong>
+</div>
+<div class="stat">
+<span>Duracion media</span>
+<strong id="avg-duration">0s</strong>
+</div>
+<div class="stat">
+<span>Intel extraida</span>
+<strong id="intel-count">0</strong>
+</div>
+<div class="stat">
+<span>Tasa de exito</span>
+<strong id="success-rate">0%</strong>
+</div>
+</div>
+</section>
 
-            <!-- Live Detection Visualization -->
-            <section class="visualization-panel">
-                <div class="panel-header">
-                    <h2><i class="fas fa-chart-line"></i> Live Detection</h2>
-                    <div class="panel-controls">
-                        <button id="test-detection-btn" class="action-btn test-btn" title="Simulate a scam detection">
-                            <i class="fas fa-vial"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="visualization-container">
-                    <canvas id="detection-canvas"></canvas>
-                    <div class="detection-overlay" id="detection-overlay">
-                        <div class="detection-message" id="detection-message">
-                            <i class="fas fa-shield-alt"></i>
-                            <span>Monitoring for scam calls...</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+<section class="panel recent-panel">
+<div class="panel-heading">
+<h2>Llamadas recientes</h2>
+<span id="recent-count">0 registradas</span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Llamante</th>
+<th>Tipo</th>
+<th>Duracion</th>
+<th>Turnos</th>
+<th>Fin</th>
+</tr>
+</thead>
+<tbody id="recent-calls">
+<tr><td colspan="5">No hay llamadas recientes.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
 
+<section class="tab-content" id="tab-personas">
+<div class="panel full-panel">
+<div class="panel-heading">
+<h2>Personajes</h2>
+<button type="button" class="action-button" id="btn-new-persona">Nuevo personaje</button>
+</div>
+<div id="personas-list" class="items-grid"></div>
+</div>
+<div id="persona-form-modal" class="modal hidden">
+<div class="modal-content">
+<div class="modal-header">
+<h3 id="persona-form-title">Nuevo personaje</h3>
+<button type="button" class="modal-close" id="btn-close-persona">&times;</button>
+</div>
+<form id="persona-form" class="modal-form">
+<input type="hidden" id="persona-id">
+<div class="form-row">
+<label>Nombre<input type="text" id="persona-name" required></label>
+<label>Edad<input type="number" id="persona-age" min="18" max="99" value="60"></label>
+</div>
+<div class="form-row">
+<label>Idioma
+<select id="persona-language">
+<option value="es">Espanol</option>
+<option value="en">Ingles</option>
+<option value="pt">Portugues</option>
+</select>
+</label>
+<label>Tipo de estafa
+<select id="persona-scamType">
+<option value="unknown">General</option>
+<option value="tech_support">Soporte tecnico</option>
+<option value="crypto_exchange">Cripto / exchange</option>
+<option value="bank_fraud">Fraude bancario</option>
+</select>
+</label>
+</div>
+<div class="form-row">
+<label>Tono
+<select id="persona-tone">
+<option value="confused_cooperative">Confundido / Cooperativo</option>
+<option value="nervous_eager">Nervioso / Ansioso</option>
+<option value="slow_suspicious">Lento / Sospechoso</option>
+<option value="friendly_chatty">Amigable / Charlatan</option>
+</select>
+</label>
+<label>Voz
+<select id="persona-voice"></select>
+</label>
+</div>
+<div class="form-row">
+<label>Objetivo<input type="text" id="persona-goal" placeholder="Mantener al estafador hablando..."></label>
+</div>
+<div class="form-row full">
+<label>Prompt base (max 4000 caracteres)<textarea id="persona-basePrompt" rows="6" maxlength="4000"></textarea></label>
+</div>
+<div class="form-row">
+<label class="checkbox-label"><input type="checkbox" id="persona-enabled" checked> Habilitado</label>
+</div>
+<div class="form-actions">
+<button type="submit" class="action-button primary">Guardar</button>
+<button type="button" class="action-button" id="btn-cancel-persona">Cancelar</button>
+</div>
+</form>
+</div>
+</div>
+</section>
 
+<section class="tab-content" id="tab-prompts">
+<div class="panel full-panel">
+<div class="panel-heading">
+<h2>Prompts</h2>
+</div>
+<div class="prompt-layout">
+<div class="prompt-sidebar">
+<label>Personaje
+<select id="prompt-persona-select"></select>
+</label>
+<div id="prompt-versions" class="versions-list">
+<h4>Versiones anteriores</h4>
+<div id="prompt-versions-list"></div>
+</div>
+</div>
+<div class="prompt-main">
+<div class="form-row full">
+<label>Prompt base<textarea id="prompt-editor" rows="10"></textarea></label>
+</div>
+<div class="form-row">
+<label>email<input type="text" id="var-email" value="test@email.com"></label>
+<label>password<input type="text" id="var-password" value="FakePass123"></label>
+</div>
+<div class="form-row">
+<label>otp<input type="text" id="var-otp" value="123456"></label>
+<label>turn_count<input type="number" id="var-turn_count" value="0"></label>
+</div>
+<div class="form-row">
+<label>scam_type<input type="text" id="var-scam_type" value="tech_support"></label>
+<label>persona_name<input type="text" id="var-persona_name" value="Don Sebastian"></label>
+</div>
+<div class="form-actions">
+<button type="button" class="action-button primary" id="btn-preview-prompt">Vista previa</button>
+<button type="button" class="action-button" id="btn-test-prompt">Probar respuesta</button>
+</div>
+<div class="prompt-output">
+<h4>Prompt final renderizado</h4>
+<pre id="prompt-preview"></pre>
+</div>
+<div class="prompt-output">
+<h4>Respuesta</h4>
+<pre id="prompt-response"></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
 
-            <!-- Recent Scams Panel -->
-            <section class="recent-scams-panel">
-                <div class="panel-header">
-                    <h2><i class="fas fa-history"></i> Recent Scam Calls</h2>
-                    <div class="panel-controls">
-                        <button class="filter-btn active" data-filter="all">All</button>
-                        <button class="filter-btn" data-filter="scam_voicemail">Scam Voicemails</button>
-                        <button class="filter-btn" data-filter="agent_conversation">Agent Calls</button>
-                        <button class="filter-btn" data-filter="crypto_exchange">Crypto</button>
-                        <button class="filter-btn" data-filter="it_support">IT Support</button>
-                        <button class="filter-btn" data-filter="banking">Banking</button>
-                    </div>
-                </div>
+<section class="tab-content" id="tab-voices">
+<div class="panel full-panel">
+<div class="panel-heading">
+<h2>Voces</h2>
+</div>
+<div id="voices-list" class="items-grid"></div>
+<div class="voice-test-section">
+<h3>Probar voz</h3>
+<div class="form-row">
+<label>Voz
+<select id="voice-test-select"></select>
+</label>
+<label>Texto<input type="text" id="voice-test-text" value="Hola, soy una voz de prueba del sistema."></label>
+</div>
+<div class="form-actions">
+<button type="button" class="action-button primary" id="btn-test-voice">Probar</button>
+</div>
+<div id="voice-test-result" class="prompt-output hidden">
+<h4>Resultado</h4>
+<pre id="voice-test-output"></pre>
+</div>
+</div>
+<div class="useful-links">
+<h3>Enlaces utiles</h3>
+<ul>
+<li><a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter - API Keys</a></li>
+<li><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a></li>
+<li><a href="https://learn.microsoft.com/es-es/azure/ai-services/speech-service/language-support?tabs=tts" target="_blank" rel="noopener">Microsoft Edge TTS voices</a></li>
+<li><a href="https://console.twilio.com/" target="_blank" rel="noopener">Twilio Console</a></li>
+</ul>
+</div>
+</div>
+</section>
 
-                <div class="scam-calls-container" id="scam-calls-container">
-                    <!-- Scam call items will be added dynamically -->
-                </div>
-            </section>
+<section class="tab-content" id="tab-settings">
+<div class="panel full-panel">
+<div class="panel-heading">
+<h2>Ajustes</h2>
+</div>
+<div id="default-password-banner" class="banner warning hidden">
+Estas usando la contrasena por defecto. Ejecuta <code>npm run admin:create</code> para cambiarla.
+</div>
+<div class="settings-layout">
+<div class="settings-section">
+<h3>Estado de servicios</h3>
+<div id="services-status" class="services-grid"></div>
+</div>
+<div class="settings-section">
+<h3>API Keys</h3>
+<p class="section-help">Las claves no se escriben aqui por seguridad. Anadelas en el archivo local <code>.env</code> y reinicia Docker.</p>
+<div id="api-keys-status" class="services-grid"></div>
+<pre class="env-help">OPENROUTER_API_KEY=sk-or-...
+GROQ_API_KEY=gsk_...
+TWILIO_ACCOUNT_SID=...
+TWILIO_AUTH_TOKEN=...
+TELEGRAM_BOT_TOKEN=...
+TELEGRAM_CHAT_ID=...</pre>
+</div>
+<div class="settings-section">
+<h3>Configuracion</h3>
+<form id="settings-form" class="modal-form">
+<div class="form-row">
+<label>Modelo OpenRouter<input type="text" id="setting-model"></label>
+</div>
+<div class="form-row">
+<label>Umbral de confianza<input type="number" id="setting-threshold" min="0" max="1" step="0.05"></label>
+</div>
+<div class="form-row">
+<label>Voz global (fallback)<select id="setting-fallback-voice"></select></label>
+</div>
+<div class="form-row">
+<label class="checkbox-label"><input type="checkbox" id="setting-demo-mode"> Modo demo activado</label>
+</div>
+<div class="form-actions">
+<button type="submit" class="action-button primary">Guardar ajustes</button>
+</div>
+</form>
+</div>
+<div class="settings-section">
+<h3>Registro de seguridad</h3>
+<div id="security-log-list" class="log-list"></div>
+</div>
+</div>
+</div>
+</section>
+</main>
 
-            <!-- Agent Leaderboard Panel -->
-            <section class="leaderboard-panel">
-                <div class="panel-header">
-                    <h2><i class="fas fa-trophy"></i> Agent Leaderboard</h2>
-                    <button id="refresh-leaderboard-btn" class="refresh-btn">
-                        <i class="fas fa-sync-alt"></i>
-                    </button>
-                </div>
-                <div class="leaderboard-container" id="leaderboard-container">
-                    <div class="loading-message">Loading leaderboard...</div>
-                </div>
-            </section>
-        </main>
+<footer>
+SpamAbyss aplica el enfoque Iron Tarpit para investigacion defensiva y pruebas autorizadas.
+</footer>
 
-        <!-- Floating Debug Button -->
-        <button id="debug-toggle-btn" class="debug-toggle-btn" title="Toggle Debug Panel">
-            <i class="fas fa-cog"></i>
-        </button>
-
-        <!-- Debug Panel (Bottom) -->
-        <div id="debug-panel" class="debug-panel collapsed">
-            <div class="debug-panel-header">
-                <div class="debug-panel-title">
-                    <i class="fas fa-bug"></i>
-                    <h3>Debug & VAPI Management</h3>
-                </div>
-                <div class="debug-panel-controls">
-                    <button id="refresh-vapi-btn" class="debug-btn" title="Refresh VAPI data">
-                        <i class="fas fa-sync-alt"></i>
-                    </button>
-                    <button id="collapse-debug-btn" class="debug-btn" title="Collapse Panel">
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="debug-panel-content">
-                <div class="vapi-controls">
-                    <button id="list-assistants-btn" class="vapi-btn">
-                        <i class="fas fa-users"></i> List Assistants
-                    </button>
-                    <button id="list-phone-numbers-btn" class="vapi-btn">
-                        <i class="fas fa-phone"></i> Phone Numbers
-                    </button>
-                    <button id="list-vapi-calls-btn" class="vapi-btn">
-                        <i class="fas fa-history"></i> VAPI Calls
-                    </button>
-                    <button id="find-agent-btn" class="vapi-btn">
-                        <i class="fas fa-search"></i> Find Agent
-                    </button>
-                    <button id="get-analytics-btn" class="vapi-btn">
-                        <i class="fas fa-chart-bar"></i> Analytics
-                    </button>
-                    <button id="test-call-btn" class="vapi-btn primary">
-                        <i class="fas fa-phone-alt"></i> Test Call
-                    </button>
-                </div>
-
-                <div class="vapi-results" id="vapi-results" style="display: none;">
-                    <div class="results-header">
-                        <h3 id="results-title">Results</h3>
-                        <div class="results-privacy-notice">
-                            <i class="fas fa-shield-alt"></i>
-                            <span>Phone numbers redacted for privacy</span>
-                        </div>
-                        <button id="close-results-btn" class="close-btn">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <div class="results-content">
-                        <pre id="results-output"></pre>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Templates -->
-    <template id="live-call-template">
-        <div class="live-call-item">
-            <div class="live-call-status">
-                <div class="status-indicator"></div>
-                <div class="status-text"></div>
-            </div>
-            <div class="live-call-info">
-                <div class="call-type"></div>
-                <div class="call-details">
-                    <span class="caller-info"></span>
-                    <span class="call-duration">00:00</span>
-                </div>
-            </div>
-            <div class="live-call-progress">
-                <div class="progress-bar">
-                    <div class="progress-fill"></div>
-                </div>
-                <div class="call-stage-indicator">
-                    <span class="stage-text"></span>
-                </div>
-            </div>
-        </div>
-    </template>
-
-    <template id="scam-call-template">
-        <div class="scam-call-item">
-            <div class="call-header">
-                <div class="call-header-left">
-                    <button class="action-btn play-btn">
-                        <i class="fas fa-play"></i>
-                    </button>
-                    <div class="call-title">
-                        <div class="company-tag"></div>
-                        <div class="scam-type-tag"></div>
-                    </div>
-                </div>
-                <div class="call-header-right">
-                    <div class="call-time"></div>
-                    <div class="call-numbers">
-                        <div class="original-caller" style="display: none;">
-                            <i class="fas fa-phone-alt"></i>
-                            <span class="caller-label">From:</span>
-                            <span class="caller-number"></span>
-                        </div>
-                        <div class="callback-number" style="display: none;">
-                            <i class="fas fa-phone"></i>
-                            <span class="callback-label">Callback:</span>
-                            <span class="callback-number-text"></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="call-waveform-container">
-                <div class="call-waveform">
-                    <canvas class="waveform-canvas"></canvas>
-                    <div class="waveform-timestamps">
-                        <span class="timestamp-start">0:00</span>
-                        <span class="timestamp-end">0:00</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="call-details">
-                <div class="call-message-container">
-                    <div class="call-message-header">
-                        <h3><i class="fas fa-file-alt"></i> Transcript</h3>
-                        <div class="confidence-meter">
-                            <div class="confidence-label">Confidence:</div>
-                            <div class="confidence-bar">
-                                <div class="confidence-fill"></div>
-                            </div>
-                            <div class="confidence-value"></div>
-                        </div>
-                    </div>
-
-                    <!-- Summary Section -->
-                    <div class="summary-section" style="display: none;">
-                        <div class="section-header">
-                            <i class="fas fa-clipboard-list"></i>
-                            <span>Summary</span>
-                        </div>
-                        <div class="summary-content"></div>
-                    </div>
-
-                    <!-- Success Evaluation Section -->
-                    <div class="success-section" style="display: none;">
-                        <div class="section-header">
-                            <i class="fas fa-chart-line"></i>
-                            <span>Success Evaluation</span>
-                        </div>
-                        <div class="success-content"></div>
-                    </div>
-
-                    <!-- Transcript Content -->
-                    <div class="call-message"></div>
-                </div>
-            </div>
-        </div>
-    </template>
-
-    <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-    <script src="app.js?v=20241220-1"></script>
+<script src="/app.js"></script>
 </body>
 </html>

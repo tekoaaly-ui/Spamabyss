@@ -17,7 +17,7 @@ const config = {
 };
 
 // Reusable signature verification function
-/* async function verifyTwilioSignature(req) {
+async function verifyTwilioSignature(req) {
   const twilioSignature = req.headers['x-twilio-signature'];
   const authToken = process.env.TWILIO_AUTH_TOKEN;
 
@@ -25,23 +25,35 @@ const config = {
     return { isValid: false, error: 'Missing signature or token' };
   }
 
+  // In development, skip signature verification for easier local testing
+  if (process.env.NODE_ENV !== 'production' && process.env.VERCEL !== '1') {
+    console.log('SMS: Development mode: skipping Twilio signature verification');
+    const rawBody = await buffer(req);
+    return { isValid: true, rawBody };
+  }
+
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const proto = req.headers['x-forwarded-proto'] || 'https';
   const webhookUrl = new URL(req.url, `${proto}://${host}`).href;
-  
+
   const rawBody = await buffer(req);
   const isValid = twilio.validateRequestWithBody(authToken, twilioSignature, webhookUrl, rawBody);
-  
+
   return { isValid, rawBody };
-} */
+}
 
 const handler = async (req, res) => {
   try {
-    // Bypassing signature verification for debugging
-    const rawBody = await buffer(req);
+    const sigResult = await verifyTwilioSignature(req);
+    if (!sigResult.isValid) {
+      console.error('SMS: Invalid Twilio signature - rejecting request');
+      return res.status(403).json({ error: 'Forbidden: invalid signature' });
+    }
+
+    const rawBody = sigResult.rawBody;
 
     const twiml = new twilio.twiml.MessagingResponse();
-    
+
     // Manually parse the now-validated raw body
     const bodyParams = new URLSearchParams(rawBody.toString());
     const message = bodyParams.get('Body');
@@ -68,7 +80,6 @@ const handler = async (req, res) => {
     } catch (queueError) {
       console.error(`❌ FAILED to queue SMS from ${callerNumber}.`);
       console.error(`❌ Reason:`, queueError.message);
-      console.error(`❌ Error Details:`, queueError);
       // We can't send a response to Twilio here because we already did.
       // The console error is the only signal we have.
     }
@@ -77,7 +88,7 @@ const handler = async (req, res) => {
     console.error('SMS: Unhandled error in webhook:', error);
     // Avoid sending a JSON response if headers are already sent
     if (!res.headersSent) {
-        res.status(500).json({ error: 'Internal server error' });
+      res.status(500).json({ error: 'Internal server error' });
     }
   }
 };

@@ -1,0 +1,6 @@
+aiohttp==3.11.14
+edge-tts==6.1.12
+webrtcvad==2.0.10
+redis[hiredis]==5.2.1
+pydub==0.25.1
+python-dotenv==1.1.0

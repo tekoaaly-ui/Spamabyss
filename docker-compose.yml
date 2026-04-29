@@ -1,0 +1,114 @@
+services:
+  detector:
+    build:
+      context: .
+      dockerfile: detector/Dockerfile
+    container_name: spamabyss-detector
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemma-4-31b-it:free}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      TTS_VOICE: ${TTS_VOICE:-es-ES-AlvaroNeural}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER:-}
+      VERIFY_TWILIO_SIGNATURE: ${VERIFY_TWILIO_SIGNATURE:-false}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      DASHBOARD_USER: ${DASHBOARD_USER:-admin}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-spamabyss}
+      DASHBOARD_PASSWORD_HASH: ${DASHBOARD_PASSWORD_HASH:-}
+      DASHBOARD_SECRET: ${DASHBOARD_SECRET:-spamabyss}
+      DASHBOARD_SESSION_TTL_SECONDS: ${DASHBOARD_SESSION_TTL_SECONDS:-43200}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_WINDOW_SECONDS: ${LOGIN_WINDOW_SECONDS:-900}
+      LOGIN_LOCKOUT_SECONDS: ${LOGIN_LOCKOUT_SECONDS:-900}
+      REDIS_URL: redis://redis:6379
+      ORCHESTRATOR_HOST: orchestrator
+      ORCHESTRATOR_HTTP_PORT: ${ORCHESTRATOR_HTTP_PORT:-9001}
+      ASTERISK_HOST: asterisk
+      ASTERISK_SIP_URI: ${ASTERISK_SIP_URI:-sip:honeypot@asterisk:5060}
+      AUDIOSOCKET_PORT: ${AUDIOSOCKET_PORT:-9000}
+      SCAM_CONFIDENCE_THRESHOLD: ${SCAM_CONFIDENCE_THRESHOLD:-0.70}
+    volumes:
+      - ./config:/app/config
+    depends_on:
+      - redis
+    networks:
+      - spamabyss-net
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: orchestrator/Dockerfile
+    container_name: spamabyss-orchestrator
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Removed host exposure to lock down orchestrator internals
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemma-4-31b-it:free}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      TTS_VOICE: ${TTS_VOICE:-es-ES-AlvaroNeural}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      REDIS_URL: redis://redis:6379
+      AUDIOSOCKET_PORT: ${AUDIOSOCKET_PORT:-9000}
+      ORCHESTRATOR_HTTP_PORT: ${ORCHESTRATOR_HTTP_PORT:-9001}
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      - redis
+    networks:
+      - spamabyss-net
+
+  asterisk:
+    image: andrius/asterisk:20
+    container_name: spamabyss-asterisk
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - "5060/udp"
+      - "5060/tcp"
+      - "10000-10100/udp"
+    volumes:
+      - ./asterisk/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      - ./asterisk/extensions.conf:/etc/asterisk/extensions.conf:ro
+    depends_on:
+      - orchestrator
+    networks:
+      - spamabyss-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: spamabyss-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    # Redis is only reachable within the spamabyss-net, NOT exposed to host
+    volumes:
+      - redis-data:/data
+    networks:
+      - spamabyss-net
+
+networks:
+  spamabyss-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
+
+volumes:
+  redis-data:
