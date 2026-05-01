@@ -3,6 +3,9 @@ type=transport
 protocol=udp
 bind=0.0.0.0:5060
 allow_reload=no
+local_net=172.30.0.0/16
+external_signaling_address={{ZADARMA_PUBLIC_IP}}
+external_media_address={{ZADARMA_PUBLIC_IP}}
 
 [twilio-trunk]
 type=endpoint
@@ -54,12 +57,15 @@ username={{ZADARMA_SIP_USER}}
 
 [zadarma_endpoint]
 type=endpoint
+transport=transport-udp
 context=honeypot-incoming
 disallow=all
 allow=alaw
 allow=ulaw
 outbound_auth=zadarma_auth
 aors=zadarma_aor
+from_user={{ZADARMA_SIP_USER}}
+from_domain={{ZADARMA_SIP_SERVER}}
 direct_media=no
 rtp_symmetric=yes
 force_rport=yes
@@ -76,6 +82,12 @@ qualify_frequency=60
 type=identify
 endpoint=zadarma_endpoint
 match={{ZADARMA_SIP_SERVER}}
+match=pbx.zadarma.com
+match=sipurifr.zadarma.com
+match=sipde.zadarma.com
+match=sipuriny.zadarma.com
 match=185.45.152.0/24
+match=185.45.155.0/24
 match=185.118.66.0/24
 match=37.139.38.0/24
+match=195.122.19.0/24

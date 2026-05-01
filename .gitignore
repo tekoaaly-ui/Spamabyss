@@ -1,6 +1,6 @@
-# 🛡️ SIP-Sentinel Master .gitignore
+# SIP-Sentinel master .gitignore
 
-# 1. Dependencias y Entornos
+# Dependencies and environments
 node_modules/
 npm-debug.log
 __pycache__/
@@ -9,20 +9,43 @@ __pycache__/
 venv/
 env/
 
-# 2. Secretos y Seguridad (¡CRÍTICO!)
+# Secrets and generated runtime config
 .env
 .env.*
+!.env.example
+!.env.production.example
 *.pem
 *.key
 config/pjsip.conf
+asterisk/pjsip.conf
 
-# 3. Bases de datos y Caché locales
+# Local databases, cache, logs and sessions
 redis-data/
 sessions/
 logs/
 *.log
 
-# 4. Documentación Privada y de Planificación
+# Packet captures and troubleshooting dumps
+*.etl
+pktmon-*.txt
+pktmon-live-*.txt
+*.pcap
+*.pcapng
+
+# Local archives and transfer bundles
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# Private planning docs
 private-docs/
 docs-old/
 MD/
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
